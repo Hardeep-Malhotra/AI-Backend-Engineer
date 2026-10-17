@@ -1,0 +1,51 @@
+
+services:
+  api:
+    build:
+      context: .
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://taskadmin:taskpass123@mongo:27017/taskdb?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - task-network
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: taskadmin
+      MONGO_INITDB_ROOT_PASSWORD: taskpass123
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - task-network
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --username
+        - taskadmin
+        - --password
+        - taskpass123
+        - --authenticationDatabase
+        - admin
+        - --eval
+        - "db.adminCommand('ping').ok"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  task-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
