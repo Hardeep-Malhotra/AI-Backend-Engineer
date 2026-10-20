@@ -1,3 +1,4 @@
+
 const { Queue } = require("bullmq");
 
 const connection = {
@@ -5,29 +6,33 @@ const connection = {
   port: 6379,
 };
 
-const emailQueue = new Queue("email-queue", {
+const emailQueue = new Queue("scheduled-email-queue", {
   connection,
 });
 
-async function addJobs() {
-  const job = await emailQueue.add(
-    "send-email",
-    {
-      email: "retry@example.com",
-      name: "Retry User",
-    },
-    {
-      attempts: 3,
-      backoff: {
-        type: "exponential",
-        delay: 1000,
+async function createScheduler() {
+  try {
+    const job = await emailQueue.upsertJobScheduler(
+      "email-every-10-seconds",
+      {
+        every: 10000,
       },
-    },
-  );
+      {
+        name: "send-scheduled-email",
+        data: {
+          email: "scheduled@example.com",
+          name: "Scheduled User",
+        },
+      }
+    );
 
-  console.log("Retry demo job added:", job.id);
-
-  await emailQueue.close();
+    console.log("Scheduler created/updated!");
+    console.log("First scheduled job ID:", job?.id);
+  } catch (error) {
+    console.error("Scheduler error:", error);
+  } finally {
+    await emailQueue.close();
+  }
 }
 
-addJobs().catch(console.error);
+createScheduler();
