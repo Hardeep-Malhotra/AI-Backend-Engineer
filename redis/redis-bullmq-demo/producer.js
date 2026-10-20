@@ -5,17 +5,27 @@ const connection = {
   port: 6379,
 };
 
-const emailQueue = new Queue("email-queue", { connection });
+const emailQueue = new Queue("email-queue", {
+  connection,
+});
 
 async function addJobs() {
-  for (let i = 1; i <= 3; i++) {
-    const job = await emailQueue.add("send-email", {
-      email: `user${i}@example.com`,
-      name: `User ${i}`,
-    });
+  const job = await emailQueue.add(
+    "send-email",
+    {
+      email: "retry@example.com",
+      name: "Retry User",
+    },
+    {
+      attempts: 3,
+      backoff: {
+        type: "exponential",
+        delay: 1000,
+      },
+    },
+  );
 
-    console.log("Job added:", job.id);
-  }
+  console.log("Retry demo job added:", job.id);
 
   await emailQueue.close();
 }
