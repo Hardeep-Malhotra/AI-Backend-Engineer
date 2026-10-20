@@ -6,33 +6,31 @@ const connection = {
   port: 6379,
 };
 
-const emailQueue = new Queue("scheduled-email-queue", {
+const emailQueue = new Queue("duplicate-demo-queue", {
   connection,
 });
 
-async function createScheduler() {
+async function addDuplicateJobs() {
   try {
-    const job = await emailQueue.upsertJobScheduler(
-      "email-every-10-seconds",
-      {
-        every: 10000,
-      },
-      {
-        name: "send-scheduled-email",
-        data: {
-          email: "scheduled@example.com",
-          name: "Scheduled User",
-        },
-      }
+    const job1 = await emailQueue.add(
+      "send-email",
+      { email: "user@example.com" },
+      { jobId: "email-job-101" }
     );
 
-    console.log("Scheduler created/updated!");
-    console.log("First scheduled job ID:", job?.id);
+    const job2 = await emailQueue.add(
+      "send-email",
+      { email: "user@example.com" },
+      { jobId: "email-job-101" }
+    );
+
+    console.log("First job ID:", job1.id);
+    console.log("Second job ID:", job2.id);
   } catch (error) {
-    console.error("Scheduler error:", error);
+    console.error("Error:", error);
   } finally {
     await emailQueue.close();
   }
 }
 
-createScheduler();
+addDuplicateJobs().catch(console.error);
