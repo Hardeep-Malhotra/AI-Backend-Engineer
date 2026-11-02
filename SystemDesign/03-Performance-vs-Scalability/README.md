@@ -5,7 +5,7 @@
 ## 1. Core idea
 
 - **Performance:** How quickly and efficiently a system handles a particular workload.
-- **Scalability:** How well a system handles a growing workload when demand or capacity increases.
+- **Scalability:** How well a system handle's a growing workload when demand or capacity increases.
 
 Example:
 - Performance asks: “How quickly does my API respond?”
